@@ -95,6 +95,14 @@ def pick(candidates):
         assert 1 <= len(text) <= 280, f"candidate over gate: {len(text)} chars"
         assert text.strip(), "candidate is blank"
         assert "\n" not in text, "candidate must be one line"
+        # The brief asks for a single sentence: exactly one terminal
+        # mark (. ? !), at the end (ignoring a closing quote), and no
+        # other sentence break inside (decimal points do not count).
+        import re
+        stripped = re.sub(r"\d\.\d", "", text).rstrip("'\"")
+        assert stripped[-1] in ".?!" and \
+            sum(stripped.count(c) for c in ".?!") == 1, \
+            f"candidate is not one sentence: {text!r}"
         lowered = text.lower()
         assert not any(c in lowered for c in BANNED_CLICHES), \
             f"candidate uses a worn line: {text!r}"
